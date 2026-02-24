@@ -32,20 +32,16 @@ class EloquentContentRepository extends BaseRepository implements ContentReposit
             $query->where('locale', $filters['locale']);
         }
 
-        // 2.1 Apply Global Search
+        // 2.1 Apply Global Search (Flexible Title/Name Focus)
         if (!empty($filters['search'])) {
             $searchTerm = $filters['search'];
-            $query->where(function ($q) use ($searchTerm) {
-                // Search core columns
-                $q->where('uuid', 'like', "%{$searchTerm}%")
-                    ->orWhere('status', 'like', "%{$searchTerm}%")
-                    ->orWhere('locale', 'like', "%{$searchTerm}%");
-
-                // Search dynamic field values
-                $q->orWhereHas('fieldValues', function ($fvq) use ($searchTerm) {
-                    $fvq->where('text_value', 'like', "%{$searchTerm}%")
-                        ->orWhere('number_value', 'like', "%{$searchTerm}%")
-                        ->orWhereJsonContains('json_value', $searchTerm);
+            $query->whereHas('fieldValues', function ($fvq) use ($searchTerm) {
+                // Focus search on fields that typically represent the content title/name
+                $fvq->whereHas('field', function ($fq) {
+                    $fq->whereIn('name', ['title', 'name', 'label', 'subject', 'headline']);
+                })->where(function ($vq) use ($searchTerm) {
+                    $vq->where('text_value', 'like', "%{$searchTerm}%")
+                        ->orWhere('json_value', 'like', "%{$searchTerm}%"); // For translatable fields
                 });
             });
         }
@@ -199,6 +195,12 @@ class EloquentContentRepository extends BaseRepository implements ContentReposit
                 $val = $entry->fieldValues->firstWhere(fn($fv) => $fv->field && $fv->field->name === $col);
                 if (!$val)
                     return null;
+
+                // If JSON value (often translatable), try to get value for current entry locale
+                if ($val->json_value && is_array($val->json_value)) {
+                    return $val->json_value[$entry->locale] ?? (array_values($val->json_value)[0] ?? null);
+                }
+
                 return $val->text_value ?? $val->number_value ?? $val->boolean_value ?? $val->date_value ?? $val->datetime_value ?? null;
             }, SORT_REGULAR, $dir === 'DESC');
         }
