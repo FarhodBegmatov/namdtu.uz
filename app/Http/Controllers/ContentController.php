@@ -255,15 +255,20 @@ class ContentController extends Controller
 
     public function search(Request $request, Project $project, Collection $collection)
     {
-        $filters = [];
-        if ($request->input('filter_status') === 'trashed') {
-            $filters['state'] = 'trashed'; // Assumed mapping in repo
+        $status = $request->input('filter_status');
+        if ($status === 'trashed') {
+            $filters['state'] = 'trashed';
+        } elseif ($status === 'draft') {
+            $filters['state'] = 'only_draft';
+        } elseif ($status === 'all') {
+            $filters['state'] = 'all';
         } else {
-
+            $filters['state'] = 'published';
         }
 
-        if ($request->has('search'))
-            $filters['search'] = $request->search;
+        if ($request->has('search')) {
+            $filters['search'] = $request->input('search');
+        }
 
         // Map other filters
         foreach ($request->all() as $key => $value) {
@@ -282,14 +287,11 @@ class ContentController extends Controller
             'paginate' => $request->input('per_page', 10),
         ];
 
-        $sorting = [];
-        if ($request->has('sort')) {
-            $sorting['sort'] = $request->sort;
-            $sorting['direction'] = $request->input('direction', 'asc');
-        } else {
-            $sorting['sort'] = 'updated_at';
-            $sorting['direction'] = 'desc';
-        }
+        $sort = $request->input('sort', 'updated_at');
+        $direction = $request->input('direction', 'desc');
+        $sorting = [
+            'sort' => "{$sort}:{$direction}"
+        ];
 
         // Call repository
         $contentEntries = $this->contentRepository->getEntries($collection, $filters, $pagination, $sorting);

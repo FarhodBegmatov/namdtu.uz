@@ -32,6 +32,24 @@ class EloquentContentRepository extends BaseRepository implements ContentReposit
             $query->where('locale', $filters['locale']);
         }
 
+        // 2.1 Apply Global Search
+        if (!empty($filters['search'])) {
+            $searchTerm = $filters['search'];
+            $query->where(function ($q) use ($searchTerm) {
+                // Search core columns
+                $q->where('uuid', 'like', "%{$searchTerm}%")
+                    ->orWhere('status', 'like', "%{$searchTerm}%")
+                    ->orWhere('locale', 'like', "%{$searchTerm}%");
+
+                // Search dynamic field values
+                $q->orWhereHas('fieldValues', function ($fvq) use ($searchTerm) {
+                    $fvq->where('text_value', 'like', "%{$searchTerm}%")
+                        ->orWhere('number_value', 'like', "%{$searchTerm}%")
+                        ->orWhereJsonContains('json_value', $searchTerm);
+                });
+            });
+        }
+
         // 3. Apply Advanced 'Where' Filters
         if (!empty($filters['where']) && is_array($filters['where'])) {
             $this->applyAdvancedConditions($query, $filters['where']);
@@ -42,31 +60,45 @@ class EloquentContentRepository extends BaseRepository implements ContentReposit
             return $this->loadRelations($query, $filters['exclude'] ?? [])->first() ?? new ContentEntry();
         }
 
-        // 5. Apply Sorting
-        $this->applySorting($query, $sorting['sort'] ?? null);
+        // 5. Apply Sorting & Pagination
+        $sortParam = $sorting['sort'] ?? null;
+        $isCoreSort = true;
 
-        // 6. Apply Pagination/Limit/Offset
-        $paginate = isset($pagination['paginate']) ? (int) $pagination['paginate'] : (isset($pagination['per_page']) ? (int) $pagination['per_page'] : 0);
+        if ($sortParam) {
+            $firstPart = explode(',', $sortParam)[0];
+            [$col] = array_pad(explode(':', $firstPart), 1, '');
+            if (!in_array($col, ['id', 'uuid', 'locale', 'status', 'created_at', 'updated_at', 'published_at'])) {
+                $isCoreSort = false;
+            }
+        }
+
+        if ($isCoreSort) {
+            $this->applySorting($query, $sortParam);
+        }
 
         $query = $this->loadRelations($query, $filters['exclude'] ?? []);
+        $paginate = isset($pagination['paginate']) ? (int) $pagination['paginate'] : (isset($pagination['per_page']) ? (int) $pagination['per_page'] : 0);
+
+        if ($isCoreSort) {
+            if ($paginate > 0) {
+                return $query->paginate($paginate);
+            }
+            return $query->get();
+        }
+
+        // Field-based memory sort (Fetch all then paginating manually)
+        $entries = $query->get();
+        $entries = $this->applyMemorySort($entries, $sortParam);
 
         if ($paginate > 0) {
-            return $query->paginate($paginate);
-        }
-
-        if (!empty($pagination['limit'])) {
-            $query->limit((int) $pagination['limit']);
-        }
-
-        if (!empty($pagination['offset'])) {
-            $query->offset((int) $pagination['offset']);
-        }
-
-        $entries = $query->get();
-
-        // Field-based memory sort if needed
-        if (!empty($sorting['sort'])) {
-            $entries = $this->applyMemorySort($entries, $sorting['sort']);
+            $currentPage = \Illuminate\Pagination\Paginator::resolveCurrentPage() ?: 1;
+            return new LengthAwarePaginator(
+                $entries->forPage($currentPage, $paginate)->values(),
+                $entries->count(),
+                $paginate,
+                $currentPage,
+                ['path' => \Illuminate\Pagination\Paginator::resolveCurrentPath()]
+            );
         }
 
         return $entries;
@@ -98,12 +130,20 @@ class EloquentContentRepository extends BaseRepository implements ContentReposit
 
     private function applyStateFilter(Builder $query, ?string $state): void
     {
-        if ($state === 'only_draft') {
-            $query->where('status', 'draft');
-        } elseif ($state === 'with_draft') {
-            // No filter
-        } else {
-            $query->where('status', 'published');
+        switch ($state) {
+            case 'only_draft':
+                $query->where('status', 'draft');
+                break;
+            case 'all':
+                $query->withTrashed();
+                break;
+            case 'trashed':
+                $query->onlyTrashed();
+                break;
+            case 'published':
+            default:
+                $query->where('status', 'published');
+                break;
         }
     }
 
@@ -142,7 +182,7 @@ class EloquentContentRepository extends BaseRepository implements ContentReposit
         foreach ($parts as $part) {
             [$col, $dir] = array_pad(explode(':', $part), 2, 'ASC');
             $dir = strtoupper($dir) === 'DESC' ? 'DESC' : 'ASC';
-            if (in_array($col, ['id', 'created_at', 'updated_at', 'published_at'])) {
+            if (in_array($col, ['id', 'uuid', 'locale', 'status', 'created_at', 'updated_at', 'published_at'])) {
                 $query->orderBy($col, $dir);
             }
         }

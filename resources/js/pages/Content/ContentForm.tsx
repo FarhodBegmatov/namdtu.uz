@@ -426,7 +426,7 @@ export default function ContentForm({ project, collection, contentEntry, formDat
                                     {!isEditMode && can.publish_content && (
                                         <div className="flex space-x-2">
                                             <Button
-                                                onClick={() => handleSubmit('stay', 'published')}
+                                                onClick={() => handleSubmit('close', 'published')}
                                                 disabled={processing}
                                                 className="flex-grow bg-green-600 hover:bg-green-700 text-white"
                                             >
@@ -440,7 +440,7 @@ export default function ContentForm({ project, collection, contentEntry, formDat
                                                         </Button>
                                                     </DropdownMenuTrigger>
                                                     <DropdownMenuContent align="end">
-                                                        <DropdownMenuItem onClick={() => handleSubmit('close', 'published')}>
+                                                        <DropdownMenuItem onClick={() => handleSubmit('stay', 'published')}>
                                                             Save, publish and close
                                                         </DropdownMenuItem>
                                                         <DropdownMenuItem onClick={() => handleSubmit('new', 'published')}>
