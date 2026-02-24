@@ -1,0 +1,11 @@
+import{c as s}from"./createLucideIcon-CujqcZHP.js";import{j as i}from"./app-xiSvK28M.js";import{c as e}from"./utils-2L7BKkwT.js";import{b as l}from"./button-DmqmvrlI.js";import{C as c}from"./chevron-left-Cd0S4aoq.js";import{C as p}from"./chevron-right-BLoxs8Eo.js";/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const m=[["path",{d:"m21 16-4 4-4-4",key:"f6ql7i"}],["path",{d:"M17 20V4",key:"1ejh1v"}],["path",{d:"m3 8 4-4 4 4",key:"11wl7u"}],["path",{d:"M7 4v16",key:"1glfcx"}]],y=s("ArrowUpDown",m);/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const u=[["circle",{cx:"12",cy:"12",r:"1",key:"41hilf"}],["circle",{cx:"19",cy:"12",r:"1",key:"1wjl8i"}],["circle",{cx:"5",cy:"12",r:"1",key:"1pcz8c"}]],x=s("Ellipsis",u);function k({className:a,...n}){return i.jsx("nav",{role:"navigation","aria-label":"pagination","data-slot":"pagination",className:e("mx-auto flex w-full justify-center",a),...n})}function v({className:a,...n}){return i.jsx("ul",{"data-slot":"pagination-content",className:e("flex flex-row items-center gap-1",a),...n})}function P({...a}){return i.jsx("li",{"data-slot":"pagination-item",...a})}function t({className:a,isActive:n,size:o="icon",...r}){return i.jsx("a",{"aria-current":n?"page":void 0,"data-slot":"pagination-link","data-active":n,className:e(l({variant:n?"outline":"ghost",size:o}),a),...r})}function b({className:a,...n}){return i.jsxs(t,{"aria-label":"Go to previous page",size:"default",className:e("gap-1 px-2.5 sm:pl-2.5",a),...n,children:[i.jsx(c,{}),i.jsx("span",{className:"hidden sm:block",children:"Previous"})]})}function w({className:a,...n}){return i.jsxs(t,{"aria-label":"Go to next page",size:"default",className:e("gap-1 px-2.5 sm:pr-2.5",a),...n,children:[i.jsx("span",{className:"hidden sm:block",children:"Next"}),i.jsx(p,{})]})}function z({className:a,...n}){return i.jsxs("span",{"aria-hidden":!0,"data-slot":"pagination-ellipsis",className:e("flex size-9 items-center justify-center",a),...n,children:[i.jsx(x,{className:"size-4"}),i.jsx("span",{className:"sr-only",children:"More pages"})]})}export{y as A,k as P,v as a,P as b,b as c,t as d,z as e,w as f};

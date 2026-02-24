@@ -1,0 +1,230 @@
+University Admin API Documentation
+===================================
+
+This documentation describes the API endpoints for the University Admin system.
+All API requests should be sent to the `/api` prefix.
+
+Authentication
+--------------
+The API uses Laravel Sanctum for authentication. You must provide a valid Bearer token in the Authorization header for all protected requests.
+
+    Authorization: Bearer {YOUR_API_TOKEN}
+
+Project Context
+---------------
+**CRITICAL**: All endpoints in this documentation require a valid Project Context.
+This is provided via the `project-id` header, which must contain the UUID of the project you are accessing.
+
+    project-id: {PROJECT_UUID}
+
+Response Format
+---------------
+Success responses generally use standard HTTP status codes:
+- `200 OK`: Request succeeded.
+- `201 Created`: Resource successfully created.
+- `204 No Content`: Resource successfully deleted.
+
+Error responses will typically be JSON with a `message` key.
+
+---
+
+1. Assets API (Files)
+---------------------
+Base URL: `/api/files`
+
+### List Assets
+Returns a list of all assets uploaded to the project.
+
+*   **URL:** `GET /api/files`
+*   **Headers:** `project-id`, `Authorization`
+*   **Query Parameters:**
+    *   `search`: (Optional) Filter by filename.
+    *   `type`: (Optional) Filter by type (e.g., `image`, `video`).
+*   **Success Response:** `200 OK`
+
+### Get Asset Details
+*   **URL:** `GET /api/files/{identifier}` (ID or UUID)
+*   **URL:** `GET /api/files/name/{filename}`
+*   **Headers:** `project-id`, `Authorization`
+*   **Success Response:** `200 OK`
+
+### Upload Asset
+*   **URL:** `POST /api/files`
+*   **Headers:** `project-id`, `Authorization`, `Content-Type: multipart/form-data`
+*   **Body Parameters:**
+    *   `file`: (File, Required) The file to upload.
+*   **Success Response:** `200 OK`
+
+### Delete Asset
+*   **URL:** `DELETE /api/files/{identifier}`
+*   **Headers:** `project-id`, `Authorization`
+*   **Success Response:** `200 OK`
+
+---
+
+2. Collections API
+------------------
+Base URL: `/api/collections`
+
+### List Collections
+Returns a list of all collections defined in the project.
+
+*   **URL:** `GET /api/collections`
+*   **Headers:** `project-id`, `Authorization`
+*   **Success Response:** `200 OK`
+
+### Get Collection Details
+Returns the schema and configuration of a specific collection.
+
+*   **URL:** `GET /api/collections/{slug}`
+*   **Headers:** `project-id`, `Authorization`
+*   **Success Response:** `200 OK`
+
+### List Collection Templates
+Returns available templates for creating new collections.
+
+*   **URL:** `GET /api/collections/collection-templates`
+*   **Headers:** `project-id`, `Authorization`
+*   **Success Response:** `200 OK`
+
+---
+
+3. Project Details API
+----------------------
+Base URL: `/api`
+
+### Get Project Details
+Returns details for the project specified in the header.
+
+*   **URL:** `GET /api/`
+*   **Headers:** `project-id`, `Authorization`
+*   **Success Response:** `200 OK`
+
+---
+
+4. Navigation API
+-----------------
+Base URL: `/api/projects/{project_uuid}/navigation`
+
+### List Menus
+Returns all navigation menus defined for the project.
+
+*   **URL:** `GET /api/projects/{project_uuid}/navigation/menus`
+*   **Headers:** `project-id`, `Authorization`
+*   **Success Response:** `200 OK`
+
+### Create Menu
+*   **URL:** `POST /api/projects/{project_uuid}/navigation/menus`
+*   **Headers:** `project-id`, `Authorization`, `Content-Type: application/json`
+*   **Body:** 
+    ```json
+    { 
+      "name": "Main Menu", 
+      "key": "main-menu" 
+    }
+    ```
+*   **Success Response:** `201 Created`
+
+### Update Menu
+*   **URL:** `PUT /api/projects/{project_uuid}/navigation/menus/{menu_id}`
+*   **Headers:** `project-id`, `Authorization`
+*   **Success Response:** `200 OK`
+
+### Delete Menu
+*   **URL:** `DELETE /api/projects/{project_uuid}/navigation/menus/{menu_id}`
+*   **Headers:** `project-id`, `Authorization`
+*   **Success Response:** `200 OK`
+
+### Get Navigation Tree
+Returns the full hierarchical tree of navigation items for a specific menu.
+
+*   **URL:** `GET /api/projects/{project_uuid}/navigation/{menu_key}/tree`
+*   **Headers:** `project-id`, `Authorization`
+*   **Success Response:** `200 OK`
+
+### Create Navigation Item
+Add a new item to a menu.
+
+*   **URL:** `POST /api/projects/{project_uuid}/navigation/items`
+*   **Headers:** `project-id`, `Authorization`, `Content-Type: application/json`
+*   **Body Parameters:**
+    *   `menu`: (String, Required) Key of the menu this item belongs to.
+    *   `title`: (Object, Required) Localized titles. e.g., `{ "uz": "Sarlavha", "en": "Title" }`.
+    *   `url`: (String, Optional) The URL slug or path.
+    *   `parent_id`: (Integer, Optional) ID of the parent item for nesting.
+    *   `is_active`: (Boolean, Optional) Default `true`.
+*   **Success Response:** `200 OK`
+
+### Update Navigation Item
+*   **URL:** `PUT /api/projects/{project_uuid}/navigation/items/{item_id}`
+*   **Headers:** `project-id`, `Authorization`
+*   **Body Parameters:** Same as Create (title, url, etc.).
+*   **Success Response:** `200 OK`
+
+### Delete Navigation Item
+*   **URL:** `DELETE /api/projects/{project_uuid}/navigation/items/{item_id}`
+*   **Headers:** `project-id`, `Authorization`
+*   **Success Response:** `200 OK`
+
+### Reorder Navigation Items
+Update the order and hierarchy of items in a menu.
+
+*   **URL:** `POST /api/projects/{project_uuid}/navigation/{menu_key}/reorder`
+*   **Headers:** `project-id`, `Authorization`
+*   **Body:**
+    ```json
+    {
+      "items": [
+        { "id": 1, "children": [ { "id": 5, "children": [] } ] },
+        { "id": 2, "children": [] }
+      ]
+    }
+    ```
+*   **Success Response:** `200 OK`
+
+---
+
+5. Content API
+--------------
+Base URL: `/api/projects/{project_uuid}/content/{collection_slug}`
+
+### List Content Entries
+Returns a paginated list of entries for a collection.
+
+*   **URL:** `GET /api/projects/{project_uuid}/content/{collection_slug}`
+*   **Headers:** `project-id`, `Authorization`
+*   **Query Parameters:**
+    *   `locale`: (String) Filter by locale (e.g., `uz`).
+    *   `state`: (String) `published` or `draft`.
+    *   `count`: (Boolean) If present, returns only the total count (integer).
+    *   `paginate`: (Integer) Number of related items per page (default pagination applies).
+*   **Success Response:** `200 OK`
+
+### Get Content Entry
+Returns a single entry by UUID.
+
+*   **URL:** `GET /api/projects/{project_uuid}/content/{collection_slug}/{entry_uuid}`
+*   **Headers:** `project-id`, `Authorization`
+*   **Success Response:** `200 OK`
+
+### Create Content Entry
+*   **URL:** `POST /api/projects/{project_uuid}/content/{collection_slug}`
+*   **Headers:** `project-id`, `Authorization`, `Content-Type: application/json`
+*   **Body Parameters:**
+    *   `data`: (Object, Required) Key-value pairs matching the collection's field schema.
+    *   `locale`: (String, Required) The locale for this entry.
+    *   `status`: (String, Required) `draft` or `published`.
+*   **Success Response:** `201 Created`
+
+### Update Content Entry
+*   **URL:** `PUT` or `PATCH /api/projects/{project_uuid}/content/{collection_slug}/{entry_uuid}`
+*   **Headers:** `project-id`, `Authorization`, `Content-Type: application/json`
+*   **Body Parameters:**
+    *   `data`: (Object) Fields to update.
+    *   `status`: (String) Update status.
+*   **Success Response:** `200 OK`
+
+### Delete Content Entry
+*   **URL:** `DELETE /api/projects/{project_uuid}/content/{collection_slug}/{entry_uuid}`
+*   **Headers:** `project-id`, `Authorization`
+*   **Success Response:** `200 OK`

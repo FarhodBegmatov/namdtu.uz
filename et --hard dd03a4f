@@ -1,0 +1,12 @@
+[33m7ea6d5f[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmy-temp-branch[m[33m)[m HEAD@{0}: reset: moving to HEAD~3
+[33mdd03a4f[m HEAD@{1}: commit (amend): edited translations and media princples
+[33mc6605aa[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m HEAD@{2}: rebase: checkout my-temp-branch
+[33mc6605aa[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m HEAD@{3}: reset: moving to origin/main
+[33mc6605aa[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m HEAD@{4}: checkout: moving from my-temp-branch to main
+[33mc6605aa[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m HEAD@{5}: checkout: moving from main to my-temp-branch
+[33mc6605aa[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m HEAD@{6}: reset: moving to origin/main
+[33mffee3c0[m HEAD@{7}: rebase (abort): returning to refs/heads/main
+[33mc6605aa[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m HEAD@{8}: pull --rebase (start): checkout c6605aaf3ca27e5579eb5d295cc18cc18c54c3e4
+[33mffee3c0[m HEAD@{9}: reset: moving to HEAD
+[33mffee3c0[m HEAD@{10}: commit: Added navigation panel
+[33m7ea6d5f[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmy-temp-branch[m[33m)[m HEAD@{11}: clone: from https://github.com/FarhodBegmatov/university_admin.git
