@@ -23,7 +23,10 @@ class CollectionController extends Controller
                 'string',
                 'max:255',
                 Rule::notIn(['collections', 'files']),
-                'unique:collections,slug,NULL,id,project_id,' . $project->id,
+                Rule::unique('collections')->where(function ($query) use ($project) {
+                    return $query->where('project_id', $project->id)
+                        ->whereNull('deleted_at');
+                }),
             ],
             'template_id' => 'nullable|integer|exists:collection_templates,id',
             'is_singleton' => 'sometimes|boolean',
@@ -72,7 +75,7 @@ class CollectionController extends Controller
     {
         // For singleton collections, if an entry already exists, redirect straight to its edit page
         if ($collection->is_singleton) {
-            $existingEntry = $collection->contentEntries()->latest('updated_at')->first();
+            $existingEntry = $collection->contentEntries()->latest('created_at')->first();
             if ($existingEntry) {
                 return redirect()->route('projects.collections.content.edit', [
                     'project' => $project->id,
@@ -116,7 +119,10 @@ class CollectionController extends Controller
                 'string',
                 'max:255',
                 Rule::notIn(['collections', 'files']),
-                'unique:collections,slug,' . $collection->id . ',id,project_id,' . $project->id,
+                Rule::unique('collections')->ignore($collection->id)->where(function ($query) use ($project) {
+                    return $query->where('project_id', $project->id)
+                        ->whereNull('deleted_at');
+                }),
             ],
             'parent_id' => 'nullable|integer|exists:collections,id',
             'template_id' => 'nullable|integer|exists:collection_templates,id',

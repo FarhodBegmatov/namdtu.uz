@@ -287,7 +287,10 @@ class ContentRequest extends FormRequest
 
                 foreach ($valuesToCheck as $val) {
                     $query = ContentFieldValue::where('collection_id', $collection->id)
-                        ->where('field_id', $field->id);
+                        ->where('field_id', $field->id)
+                        ->whereHas('contentEntry', function ($q) {
+                            $q->whereNull('deleted_at');
+                        });
 
                     // If we are in edit mode, exclude the current content entry from uniqueness check
                     if ($this->route('contentEntry')) {

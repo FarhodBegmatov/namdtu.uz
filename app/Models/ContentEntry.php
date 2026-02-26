@@ -39,6 +39,14 @@ class ContentEntry extends Model
         static::creating(function ($contentEntry) {
             $contentEntry->uuid = (string) Str::uuid();
         });
+
+        static::deleting(function ($contentEntry) {
+            if ($contentEntry->isForceDeleting()) {
+                $contentEntry->fieldValues()->forceDelete();
+            } else {
+                $contentEntry->fieldValues()->delete();
+            }
+        });
     }
 
     public function project(): BelongsTo

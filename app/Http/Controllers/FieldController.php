@@ -7,6 +7,7 @@ use App\Models\Collection;
 use App\Models\Project;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class FieldController extends Controller
 {
@@ -23,7 +24,10 @@ class FieldController extends Controller
                 'string',
                 'max:60',
                 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
-                'unique:collection_fields,name,NULL,id,collection_id,' . $collection->id,
+                Rule::unique('collection_fields')->where(function ($query) use ($collection) {
+                    return $query->where('collection_id', $collection->id)
+                        ->whereNull('deleted_at');
+                }),
             ],
             'description' => 'nullable|string',
             'placeholder' => 'nullable|string',
@@ -61,7 +65,10 @@ class FieldController extends Controller
                 'string',
                 'max:60',
                 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
-                'unique:collection_fields,name,' . $field->id . ',id,collection_id,' . $collection->id,
+                Rule::unique('collection_fields')->ignore($field->id)->where(function ($query) use ($collection) {
+                    return $query->where('collection_id', $collection->id)
+                        ->whereNull('deleted_at');
+                }),
             ],
             'description' => 'nullable|string',
             'placeholder' => 'nullable|string',
@@ -87,7 +94,7 @@ class FieldController extends Controller
      */
     public function destroy(Project $project, Collection $collection, Field $field)
     {
-        $field->delete();
+        $field->forceDelete();
 
         return redirect()->route('projects.collections.edit', [
             'project' => $project->id,

@@ -31,7 +31,7 @@ class ContentController extends Controller
     {
         // If collection is singleton and already has an entry, redirect to edit page of that entry
         if ($collection->is_singleton) {
-            $existingEntry = $collection->contentEntries()->latest('updated_at')->first();
+            $existingEntry = $collection->contentEntries()->latest('created_at')->first();
             if ($existingEntry) {
                 return redirect()->route('projects.collections.content.edit', [
                     'project' => $project->id,
@@ -287,8 +287,14 @@ class ContentController extends Controller
             'paginate' => $request->input('per_page', 10),
         ];
 
-        $sort = $request->input('sort', 'updated_at');
+        $sort = $request->input('sort');
         $direction = $request->input('direction', 'desc');
+
+        if (!$sort) {
+            $sort = 'created_at';
+            $direction = 'desc';
+        }
+
         $sorting = [
             'sort' => "{$sort}:{$direction}"
         ];

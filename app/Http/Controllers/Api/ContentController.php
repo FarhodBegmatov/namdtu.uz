@@ -40,6 +40,11 @@ class ContentController extends Controller
             'where' => $request->query('where'),
         ];
 
+        $sort = $request->query('sort');
+        if (!$sort) {
+            $sort = 'created_at:desc';
+        }
+
         $result = $this->contentService->getEntries(
             $collectionModel,
             $filters,
@@ -48,7 +53,7 @@ class ContentController extends Controller
                 'limit' => $request->query('limit'),
                 'offset' => $request->query('offset'),
             ],
-            ['sort' => $request->query('sort')]
+            ['sort' => $sort]
         );
 
         if ($collectionModel->is_singleton) {

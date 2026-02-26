@@ -170,6 +170,7 @@ class EloquentContentRepository extends BaseRepository implements ContentReposit
     private function applySorting(Builder $query, ?string $sortParam): void
     {
         if (!$sortParam) {
+            $query->orderBy('created_at', 'desc');
             $query->orderBy('id', 'desc');
             return;
         }
