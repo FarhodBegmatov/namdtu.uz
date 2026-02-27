@@ -130,7 +130,7 @@ export default function CreateItemDialog({ navigation, collections = [], onSubmi
                     en: form.titleEn.trim() || form.titleUz.trim(),
                     ru: form.titleRu.trim() || form.titleUz.trim(),
                 },
-                description: form.descriptionUz.trim() || form.descriptionEn.trim() || form.descriptionRu.trim() ? {
+                description: !form.parentId && (form.descriptionUz.trim() || form.descriptionEn.trim() || form.descriptionRu.trim()) ? {
                     uz: form.descriptionUz.trim(),
                     en: form.descriptionEn.trim(),
                     ru: form.descriptionRu.trim(),
@@ -190,16 +190,18 @@ export default function CreateItemDialog({ navigation, collections = [], onSubmi
                             required
                         />
                     </div>
-                    <div>
-                        <Label htmlFor="descriptionUz">Tavsif (O'zbekcha)</Label>
-                        <Textarea
-                            id="descriptionUz"
-                            value={form.descriptionUz}
-                            onChange={e => updateField('descriptionUz', e.target.value)}
-                            placeholder="Qisqacha tavsif..."
-                            rows={3}
-                        />
-                    </div>
+                    {!form.parentId && (
+                        <div>
+                            <Label htmlFor="descriptionUz">Tavsif (O'zbekcha)</Label>
+                            <Textarea
+                                id="descriptionUz"
+                                value={form.descriptionUz}
+                                onChange={e => updateField('descriptionUz', e.target.value)}
+                                placeholder="Qisqacha tavsif..."
+                                rows={3}
+                            />
+                        </div>
+                    )}
 
                     {/* English */}
                     <div>
@@ -212,16 +214,18 @@ export default function CreateItemDialog({ navigation, collections = [], onSubmi
                             required
                         />
                     </div>
-                    <div>
-                        <Label htmlFor="descriptionEn">Tavsif (English)</Label>
-                        <Textarea
-                            id="descriptionEn"
-                            value={form.descriptionEn}
-                            onChange={e => updateField('descriptionEn', e.target.value)}
-                            placeholder="Short description..."
-                            rows={3}
-                        />
-                    </div>
+                    {!form.parentId && (
+                        <div>
+                            <Label htmlFor="descriptionEn">Tavsif (English)</Label>
+                            <Textarea
+                                id="descriptionEn"
+                                value={form.descriptionEn}
+                                onChange={e => updateField('descriptionEn', e.target.value)}
+                                placeholder="Short description..."
+                                rows={3}
+                            />
+                        </div>
+                    )}
 
                     {/* Русский */}
                     <div>
@@ -234,16 +238,18 @@ export default function CreateItemDialog({ navigation, collections = [], onSubmi
                             required
                         />
                     </div>
-                    <div>
-                        <Label htmlFor="descriptionRu">Tavsif (Русский)</Label>
-                        <Textarea
-                            id="descriptionRu"
-                            value={form.descriptionRu}
-                            onChange={e => updateField('descriptionRu', e.target.value)}
-                            placeholder="Краткое описание..."
-                            rows={3}
-                        />
-                    </div>
+                    {!form.parentId && (
+                        <div>
+                            <Label htmlFor="descriptionRu">Tavsif (Русский)</Label>
+                            <Textarea
+                                id="descriptionRu"
+                                value={form.descriptionRu}
+                                onChange={e => updateField('descriptionRu', e.target.value)}
+                                placeholder="Краткое описание..."
+                                rows={3}
+                            />
+                        </div>
+                    )}
 
 
                     {/* URL */}

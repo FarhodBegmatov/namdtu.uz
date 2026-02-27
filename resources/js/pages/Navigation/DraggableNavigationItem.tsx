@@ -96,13 +96,18 @@ export default function DraggableNavigationItem({
                                 {item.url_uz}
                             </span>
                         )}
-                        {item.title.en && (
-                            <span className="hidden sm:inline">• {item.title.en}</span>
-                        )}
                         {item.title.ru && (
                             <span className="hidden md:inline">• {item.title.ru}</span>
                         )}
                     </div>
+                    {/* Descriptions */}
+                    {!item.parent_id && (item.description?.uz || item.description?.en || item.description?.ru) && (
+                        <div className="mt-2 text-xs text-gray-400 italic dark:text-gray-500">
+                            {item.description.uz && <div className="truncate">UZ: {item.description.uz}</div>}
+                            {item.description.en && <div className="truncate">EN: {item.description.en}</div>}
+                            {item.description.ru && <div className="truncate">RU: {item.description.ru}</div>}
+                        </div>
+                    )}
                 </div>
 
                 {/* Action Buttons */}

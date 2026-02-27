@@ -114,6 +114,7 @@ class NavigationService
                 'project_id' => $projectId,
                 'menu_id' => $menu->id,
                 'title' => $data['title'],
+                'description' => $data['description'] ?? null,
                 'url_uz' => $urls['url_uz'],
                 'url_en' => $urls['url_en'],
                 'url_ru' => $urls['url_ru'],
@@ -151,6 +152,7 @@ class NavigationService
 
             $this->navigationRepository->update($item->id, [
                 'title' => $data['title'],
+                'description' => $data['description'] ?? null,
                 'url_uz' => $urls['url_uz'],
                 'url_en' => $urls['url_en'],
                 'url_ru' => $urls['url_ru'],

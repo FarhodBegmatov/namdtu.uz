@@ -7,6 +7,7 @@ export interface LocalizedText {
 export interface NavigationNode {
     id: number;
     title: LocalizedText;
+    description?: LocalizedText | null;
     url_uz?: string;
     url_en?: string;
     url_ru?: string;
@@ -48,6 +49,7 @@ export interface FlatSelectItem {
 
 export interface NavigationItemFormData {
     title: LocalizedText;
+    description?: LocalizedText | null;
     url: string | null;
     disabled?: boolean;
     parent_id?: number | null;

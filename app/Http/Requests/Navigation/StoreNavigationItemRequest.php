@@ -14,12 +14,16 @@ class StoreNavigationItemRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'menu'      => 'required|string|exists:menus,key',
-            'title'     => 'required|array',
-            'title.uz'  => 'required|string|max:255',
-            'title.en'  => 'nullable|string|max:255',
-            'title.ru'  => 'nullable|string|max:255',
-            'url'       => 'nullable|string|max:255',
+            'menu' => 'required|string|exists:menus,key',
+            'title' => 'required|array',
+            'title.uz' => 'required|string|max:255',
+            'title.en' => 'nullable|string|max:255',
+            'title.ru' => 'nullable|string|max:255',
+            'description' => 'nullable|array',
+            'description.uz' => 'nullable|string',
+            'description.en' => 'nullable|string',
+            'description.ru' => 'nullable|string',
+            'url' => 'nullable|string|max:255',
             'is_active' => 'boolean',
             'parent_id' => 'nullable|exists:navigation_items,id',
         ];

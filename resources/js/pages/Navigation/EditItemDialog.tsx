@@ -3,8 +3,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea'; // <-- Textarea ni import qildik
 import ParentSelector from '@/components/navigation/ParentSelector';
-import { Switch } from '@/components/ui/switch';  // <-- Switch ni import qildik
+import { Switch } from '@/components/ui/switch';
 import type { NavigationNode, NavigationItemFormData } from '@/pages/Navigation/types';
 
 interface Collection {
@@ -33,6 +34,9 @@ export default function EditItemDialog({
     const [titleUz, setTitleUz] = useState('');
     const [titleEn, setTitleEn] = useState('');
     const [titleRu, setTitleRu] = useState('');
+    const [descriptionUz, setDescriptionUz] = useState('');
+    const [descriptionEn, setDescriptionEn] = useState('');
+    const [descriptionRu, setDescriptionRu] = useState('');
     const [url, setUrl] = useState('');
     const [parentId, setParentId] = useState<string>('');
     const [collectionId, setCollectionId] = useState<string>('');
@@ -43,6 +47,9 @@ export default function EditItemDialog({
             setTitleUz(item.title.uz || '');
             setTitleEn(item.title.en || '');
             setTitleRu(item.title.ru || '');
+            setDescriptionUz(item.description?.uz || '');
+            setDescriptionEn(item.description?.en || '');
+            setDescriptionRu(item.description?.ru || '');
             setUrl(item.url_uz || '');
             setParentId(item.parent_id ? item.parent_id.toString() : '');
             setIsActive(item.disabled !== undefined ? !item.disabled : true);
@@ -51,6 +58,9 @@ export default function EditItemDialog({
             setTitleUz('');
             setTitleEn('');
             setTitleRu('');
+            setDescriptionUz('');
+            setDescriptionEn('');
+            setDescriptionRu('');
             setUrl('');
             setParentId('');
             setIsActive(true);
@@ -72,6 +82,11 @@ export default function EditItemDialog({
         e.preventDefault();
         onSubmit({
             title: { uz: titleUz, en: titleEn, ru: titleRu },
+            description: !parentId && (descriptionUz || descriptionEn || descriptionRu) ? {
+                uz: descriptionUz,
+                en: descriptionEn,
+                ru: descriptionRu,
+            } : null,
             url: url.trim() === '' ? null : url.trim(),
             parent_id: parentId && parentId !== '' ? parseInt(parentId, 10) : undefined,
             collection_id: collectionId && collectionId !== '' ? parseInt(collectionId, 10) : undefined,
@@ -126,6 +141,41 @@ export default function EditItemDialog({
                                 required
                             />
                         </div>
+
+                        {!parentId && (
+                            <>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="description-uz">Tavsif (O&apos;zbekcha)</Label>
+                                    <Textarea
+                                        id="description-uz"
+                                        value={descriptionUz}
+                                        onChange={(e) => setDescriptionUz(e.target.value)}
+                                        placeholder="Qisqacha tavsif..."
+                                        rows={3}
+                                    />
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="description-en">Tavsif (English)</Label>
+                                    <Textarea
+                                        id="description-en"
+                                        value={descriptionEn}
+                                        onChange={(e) => setDescriptionEn(e.target.value)}
+                                        placeholder="Short description..."
+                                        rows={3}
+                                    />
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="description-ru">Tavsif (Русский)</Label>
+                                    <Textarea
+                                        id="description-ru"
+                                        value={descriptionRu}
+                                        onChange={(e) => setDescriptionRu(e.target.value)}
+                                        placeholder="Краткое описание..."
+                                        rows={3}
+                                    />
+                                </div>
+                            </>
+                        )}
 
                         {/* URL */}
                         <div className="grid gap-2">

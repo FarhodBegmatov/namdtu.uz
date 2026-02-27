@@ -281,6 +281,15 @@ function DetailedNavigationItem({
                                     {item.title.ru}
                                 </div>
                             )}
+
+                            {/* Descriptions */}
+                            {(item.description?.uz || item.description?.en || item.description?.ru) && (
+                                <div className="mt-2 text-xs text-gray-500 italic dark:text-gray-400">
+                                    {item.description.uz && <div>UZ: {item.description.uz}</div>}
+                                    {item.description.en && <div>EN: {item.description.en}</div>}
+                                    {item.description.ru && <div>RU: {item.description.ru}</div>}
+                                </div>
+                            )}
                         </div>
 
                         {/* URLs */}
