@@ -94,11 +94,16 @@ class NavigationService
             if (!$menu)
                 throw new \Exception("Menu not found");
 
-            $slug = $this->generateUniqueSlug($data['url'] ?? '');
+            $customUrl = $data['url'] ?? null;
+            $slug = $this->generateUniqueSlug($data['slug'] ?? '');
 
-            if ($slug === null) {
-                $urls = ['url_uz' => null, 'url_en' => null, 'url_ru' => null];
-            } else {
+            if ($customUrl) {
+                $urls = [
+                    'url_uz' => $customUrl,
+                    'url_en' => $customUrl,
+                    'url_ru' => $customUrl,
+                ];
+            } elseif ($slug) {
                 $urls = [
                     'url_uz' => "/uz/" . $slug,
                     'url_en' => "/en/" . $slug,
@@ -108,6 +113,8 @@ class NavigationService
                 foreach ($urls as $key => $url) {
                     $urls[$key] = $this->makeUrlUnique($menu->id, $key, $url, null);
                 }
+            } else {
+                $urls = ['url_uz' => null, 'url_en' => null, 'url_ru' => null];
             }
 
             $this->navigationRepository->create([
@@ -134,11 +141,16 @@ class NavigationService
                 $this->validateParent($item, $data['parent_id']);
             }
 
-            $slug = $this->generateUniqueSlug($data['url'] ?? '');
+            $customUrl = $data['url'] ?? null;
+            $slug = $this->generateUniqueSlug($data['slug'] ?? '');
 
-            if ($slug === null) {
-                $urls = ['url_uz' => null, 'url_en' => null, 'url_ru' => null];
-            } else {
+            if ($customUrl) {
+                $urls = [
+                    'url_uz' => $customUrl,
+                    'url_en' => $customUrl,
+                    'url_ru' => $customUrl,
+                ];
+            } elseif ($slug) {
                 $urls = [
                     'url_uz' => "/uz/" . $slug,
                     'url_en' => "/en/" . $slug,
@@ -148,6 +160,8 @@ class NavigationService
                 foreach ($urls as $key => $url) {
                     $urls[$key] = $this->makeUrlUnique($item->menu_id, $key, $url, $item->id);
                 }
+            } else {
+                $urls = ['url_uz' => null, 'url_en' => null, 'url_ru' => null];
             }
 
             $this->navigationRepository->update($item->id, [
@@ -165,10 +179,10 @@ class NavigationService
         });
     }
 
-    private function generateUniqueSlug(?string $url): ?string
+    private function generateUniqueSlug(?string $text): ?string
     {
-        $baseUrl = trim((string) $url, '/');
-        $slug = Str::slug($baseUrl);
+        $text = trim((string) $text, '/');
+        $slug = Str::slug($text);
         return $slug !== '' ? $slug : null;
     }
 

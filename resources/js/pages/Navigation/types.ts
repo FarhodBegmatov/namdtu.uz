@@ -50,6 +50,7 @@ export interface FlatSelectItem {
 export interface NavigationItemFormData {
     title: LocalizedText;
     description?: LocalizedText | null;
+    slug?: string;
     url: string | null;
     disabled?: boolean;
     parent_id?: number | null;

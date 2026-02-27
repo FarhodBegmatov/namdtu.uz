@@ -19,10 +19,11 @@ class UpdateNavigationItemRequest extends FormRequest
             'title.en' => 'nullable|string|max:255',
             'title.ru' => 'nullable|string|max:255',
             'description' => 'nullable|array',
+            'slug' => 'nullable|string|max:255',
             'description.uz' => 'nullable|string',
             'description.en' => 'nullable|string',
             'description.ru' => 'nullable|string',
-            'url' => 'nullable|string|max:255',
+            'url' => 'nullable|string|max:2048',
             'parent_id' => 'nullable|exists:navigation_items,id',
             'is_active' => 'boolean',
         ];

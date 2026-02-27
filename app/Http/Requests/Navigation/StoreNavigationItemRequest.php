@@ -23,7 +23,8 @@ class StoreNavigationItemRequest extends FormRequest
             'description.uz' => 'nullable|string',
             'description.en' => 'nullable|string',
             'description.ru' => 'nullable|string',
-            'url' => 'nullable|string|max:255',
+            'slug' => 'nullable|string|max:255',
+            'url' => 'nullable|string|max:2048',
             'is_active' => 'boolean',
             'parent_id' => 'nullable|exists:navigation_items,id',
         ];

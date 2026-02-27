@@ -32,6 +32,7 @@ export default function CreateItemDialog({ navigation, collections = [], onSubmi
         descriptionUz: string;
         descriptionEn: string;
         descriptionRu: string;
+        slug: string;
         url: string;
         parentId: string;
         collectionId: string;
@@ -45,11 +46,15 @@ export default function CreateItemDialog({ navigation, collections = [], onSubmi
         descriptionUz: '',
         descriptionEn: '',
         descriptionRu: '',
+        slug: '',
         url: '',
         parentId: '',
         collectionId: '',
         isActive: true,
     });
+
+    // Flag: foydalanuvchi Slugni qo'lda o'zgartirdimi?
+    const [isSlugEdited, setIsSlugEdited] = useState(false);
 
     // Flag: foydalanuvchi URLni qo'lda o'zgartirdimi?
     const [isUrlEdited, setIsUrlEdited] = useState(false);
@@ -66,12 +71,13 @@ export default function CreateItemDialog({ navigation, collections = [], onSubmi
             descriptionUz: '',
             descriptionEn: '',
             descriptionRu: '',
+            slug: '',
             url: '',
             parentId: '',
             collectionId: '',
             isActive: true,
         });
-        setIsUrlEdited(false);
+        setIsSlugEdited(false);
     };
 
     // Oddiy slugify funksiyasi (oddiyroq)
@@ -83,20 +89,27 @@ export default function CreateItemDialog({ navigation, collections = [], onSubmi
             .replace(/\s+/g, '-');     // bo‘sh joylarni tirega almashtirish
     };
 
-    // titleEn o'zgarganda URL avtomatik yangilansin (agar collection tanlanmagan va URL o'zgartirilmagan bo'lsa)
-    const handleTitleEnChange = (value: string) => {
-        updateField('titleEn', value);
+    // titleUz o'zgarganda Slug avtomatik yangilansin (agar Slug o'zgartirilmagan bo'lsa)
+    const handleTitleUzChange = (value: string) => {
+        updateField('titleUz', value);
 
-        if (!form.collectionId && !isUrlEdited) {
+        if (!isSlugEdited) {
             const newSlug = slugify(value);
-            updateField('url', newSlug);
+            updateField('slug', newSlug);
         }
     };
 
-    // URLni qo'lda o'zgartirsa flagni yoqamiz
-    const handleUrlChange = (value: string) => {
-        updateField('url', value);
-        setIsUrlEdited(true);
+    // titleEn o'zgarganda URL emas, Slug URL ga o'tsin deb o'ylash mumkin, 
+    // lekin foydalanuvchi "url domenga qo'shilmasin" degani uchun 
+    // url ni alohida kiritadi.
+    const handleTitleEnChange = (value: string) => {
+        updateField('titleEn', value);
+    };
+
+    // Slugni qo'lda o'zgartirsa flagni yoqamiz
+    const handleSlugChange = (value: string) => {
+        updateField('slug', value);
+        setIsSlugEdited(true);
     };
 
     // Collection tanlaganda URLni collection.slug bilan yangilaymiz va flagni true qilamiz
@@ -135,6 +148,7 @@ export default function CreateItemDialog({ navigation, collections = [], onSubmi
                     en: form.descriptionEn.trim(),
                     ru: form.descriptionRu.trim(),
                 } : null,
+                slug: form.slug.trim(),
                 url: form.url.trim() === '' ? null : form.url.trim(), // URL nullable
                 parent_id: form.parentId ? parseInt(form.parentId, 10) : null,
                 collection_id: form.collectionId ? parseInt(form.collectionId, 10) : null,
@@ -185,7 +199,7 @@ export default function CreateItemDialog({ navigation, collections = [], onSubmi
                         <Input
                             id="titleUz"
                             value={form.titleUz}
-                            onChange={e => updateField('titleUz', e.target.value)}
+                            onChange={e => handleTitleUzChange(e.target.value)}
                             placeholder="Bosh sahifa"
                             required
                         />
@@ -252,15 +266,33 @@ export default function CreateItemDialog({ navigation, collections = [], onSubmi
                     )}
 
 
+                    {/* Slug */}
+                    <div>
+                        <Label htmlFor="slug">Slug *</Label>
+                        <Input
+                            id="slug"
+                            value={form.slug}
+                            onChange={e => handleSlugChange(e.target.value)}
+                            placeholder="bosh-sahifa"
+                            required
+                        />
+                        <p className="text-xs text-gray-500 mt-1">
+                            Bu maydon URL hosil qilish uchun ishlatiladi (masalan: /uz/slug)
+                        </p>
+                    </div>
+
                     {/* URL */}
                     <div>
-                        <Label htmlFor="url">URL</Label>
+                        <Label htmlFor="url">URL (ixtiyoriy)</Label>
                         <Input
                             id="url"
                             value={form.url}
-                            onChange={e => handleUrlChange(e.target.value)}
-                            placeholder="about-us"
+                            onChange={e => updateField('url', e.target.value)}
+                            placeholder="https://google.com yoki /maxsus-sahifa"
                         />
+                        <p className="text-xs text-gray-500 mt-1">
+                            Agar URL kiritilsa, Slug ishlatilmaydi va domenga/tilga bog'lanmaydi
+                        </p>
                     </div>
 
                     {/* Collection select */}

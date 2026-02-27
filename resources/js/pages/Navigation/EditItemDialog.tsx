@@ -37,10 +37,14 @@ export default function EditItemDialog({
     const [descriptionUz, setDescriptionUz] = useState('');
     const [descriptionEn, setDescriptionEn] = useState('');
     const [descriptionRu, setDescriptionRu] = useState('');
+    const [slug, setSlug] = useState('');
     const [url, setUrl] = useState('');
     const [parentId, setParentId] = useState<string>('');
     const [collectionId, setCollectionId] = useState<string>('');
     const [isActive, setIsActive] = useState(true);
+
+    // Flag: foydalanuvchi Slugni qo'lda o'zgartirdimi?
+    const [isSlugEdited, setIsSlugEdited] = useState(false);
 
     useEffect(() => {
         if (item) {
@@ -50,10 +54,21 @@ export default function EditItemDialog({
             setDescriptionUz(item.description?.uz || '');
             setDescriptionEn(item.description?.en || '');
             setDescriptionRu(item.description?.ru || '');
-            setUrl(item.url_uz || '');
+
+            // Slug va URL ni ajratish
+            const urlUz = item.url_uz || '';
+            if (urlUz.startsWith('/uz/')) {
+                setSlug(urlUz.replace(/^\/uz\//, ''));
+                setUrl('');
+            } else {
+                setSlug('');
+                setUrl(urlUz);
+            }
+
             setParentId(item.parent_id ? item.parent_id.toString() : '');
             setIsActive(item.disabled !== undefined ? !item.disabled : true);
             setCollectionId('collection_id' in item && item.collection_id ? item.collection_id.toString() : '');
+            setIsSlugEdited(false);
         } else {
             setTitleUz('');
             setTitleEn('');
@@ -61,12 +76,32 @@ export default function EditItemDialog({
             setDescriptionUz('');
             setDescriptionEn('');
             setDescriptionRu('');
+            setSlug('');
             setUrl('');
             setParentId('');
             setIsActive(true);
             setCollectionId('');
+            setIsSlugEdited(false);
         }
     }, [item]);
+
+    // Oddiy slugify funksiyasi (oddiyroq)
+    const slugify = (text: string) => {
+        return text
+            .toString()
+            .toLowerCase()
+            .trim()
+            .replace(/[^\w\s-]/g, '')  // maxsus belgilarni olib tashlash
+            .replace(/[\s_-]+/g, '-')  // bo‘sh joy va pastki chiziqni tirega almashtirish
+            .replace(/^-+|-+$/g, '');  // boshidagi va oxiridagi tirelarni olib tashlash
+    };
+
+    const handleTitleUzChange = (value: string) => {
+        setTitleUz(value);
+        if (!isSlugEdited) {
+            setSlug(slugify(value));
+        }
+    };
 
     const validCollections = collections.filter(c => c && typeof c.id === 'number');
 
@@ -87,6 +122,7 @@ export default function EditItemDialog({
                 en: descriptionEn,
                 ru: descriptionRu,
             } : null,
+            slug: slug.trim(),
             url: url.trim() === '' ? null : url.trim(),
             parent_id: parentId && parentId !== '' ? parseInt(parentId, 10) : undefined,
             collection_id: collectionId && collectionId !== '' ? parseInt(collectionId, 10) : undefined,
@@ -112,12 +148,12 @@ export default function EditItemDialog({
 
                         {/* Title fields */}
                         <div className="grid gap-2">
-                            <Label htmlFor="title-uz">Nomi (O&apos;zbekcha) *</Label>
+                            <Label htmlFor="titleUz">Nomi (O&apos;zbekcha) *</Label>
                             <Input
-                                id="title-uz"
+                                id="titleUz"
                                 value={titleUz}
-                                onChange={(e) => setTitleUz(e.target.value)}
-                                placeholder="Bosh sahifa"
+                                onChange={(e) => handleTitleUzChange(e.target.value)}
+                                placeholder="Aloqa"
                                 required
                             />
                         </div>
@@ -177,17 +213,35 @@ export default function EditItemDialog({
                             </>
                         )}
 
+                        {/* Slug */}
+                        <div className="grid gap-2">
+                            <Label htmlFor="slug">Slug *</Label>
+                            <Input
+                                id="slug"
+                                value={slug}
+                                onChange={(e) => {
+                                    setSlug(e.target.value);
+                                    setIsSlugEdited(true);
+                                }}
+                                placeholder="bosh-sahifa"
+                                required
+                            />
+                            <p className="text-xs text-gray-500">
+                                Bu maydon URL hosil qilish uchun ishlatiladi (masalan: /uz/slug)
+                            </p>
+                        </div>
+
                         {/* URL */}
                         <div className="grid gap-2">
-                            <Label htmlFor="url">URL</Label>
+                            <Label htmlFor="url">URL (ixtiyoriy)</Label>
                             <Input
                                 id="url"
                                 value={url}
                                 onChange={(e) => setUrl(e.target.value)}
-                                placeholder="home"
+                                placeholder="https://google.com yoki /maxsus-sahifa"
                             />
-                            <p className="mt-1 text-xs text-gray-500">
-                                Masalan: about-us (avtomatik /uz/about-us shaklida saqlanadi)
+                            <p className="text-xs text-gray-500">
+                                Agar URL kiritilsa, Slug ishlatilmaydi va domenga/tilga bog&apos;lanmaydi
                             </p>
                         </div>
 
