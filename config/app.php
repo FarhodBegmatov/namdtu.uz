@@ -123,4 +123,16 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Max File Size
+    |--------------------------------------------------------------------------
+    |
+    | This value determines the maximum file size that can be uploaded to the
+    | application. This is used for validation and display purposes.
+    |
+    */
+
+    'max_file_size' => env('MAX_FILE_SIZE', '100M'),
+
 ];

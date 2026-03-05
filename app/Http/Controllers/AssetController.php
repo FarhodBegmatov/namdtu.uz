@@ -296,7 +296,7 @@ class AssetController extends Controller
         $phpUploadLimit = ini_get('upload_max_filesize');
 
         // Parse both sizes to bytes
-        $envSizeInBytes = $this->convertToBytes(env('MAX_FILE_SIZE'));
+        $envSizeInBytes = $this->convertToBytes(config('app.max_file_size'));
         $phpSizeInBytes = $this->convertToBytes($phpUploadLimit);
 
         // Return the smaller of the two sizes
