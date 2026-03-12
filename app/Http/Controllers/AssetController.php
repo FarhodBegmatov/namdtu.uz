@@ -296,13 +296,11 @@ class AssetController extends Controller
         $phpUploadLimit = ini_get('upload_max_filesize');
 
         // Parse both sizes to bytes
-        $envSizeInBytes = $this->convertToBytes(config('app.max_file_size'));
+        $envSizeInBytes = $this->convertToBytes(config('app.max_file_size', '100M'));
         $phpSizeInBytes = $this->convertToBytes($phpUploadLimit);
 
         // Return the smaller of the two sizes
-        $smallerSize = min($envSizeInBytes, $phpSizeInBytes);
-
-        return $smallerSize;
+        return min($envSizeInBytes, $phpSizeInBytes);
     }
 
     /**
@@ -331,18 +329,25 @@ class AssetController extends Controller
     private function convertToBytes($size)
     {
         if (is_numeric($size)) {
-            return $size;
+            return (int) $size;
         }
 
-        $units = ['B' => 1, 'K' => 1024, 'M' => 1024 * 1024, 'G' => 1024 * 1024 * 1024];
+        $size = trim($size);
+        $units = ['B' => 0, 'K' => 1, 'M' => 2, 'G' => 3];
         $unit = strtoupper(substr($size, -1));
-        $value = (int) substr($size, 0, -1);
+
+        // Handle "MB", "KB", etc.
+        if ($unit === 'B' && strlen($size) > 1) {
+            $unit = strtoupper(substr($size, -2, 1));
+        }
+
+        $value = (float) $size;
 
         if (!isset($units[$unit])) {
-            return 1024 * 1024; // Default to 1MB if format is invalid
+            return 100 * 1024 * 1024; // Default to 100MB if format is invalid
         }
 
-        return $value * $units[$unit];
+        return (int) ($value * pow(1024, $units[$unit]));
     }
 
     /**

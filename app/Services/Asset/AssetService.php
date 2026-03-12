@@ -172,17 +172,24 @@ class AssetService
     public static function getFileSizeForValidation()
     {
         $phpUploadLimit = ini_get('upload_max_filesize');
-        // Simple parser
+
         $parse = function ($size) {
-            $unit = preg_replace('/[^bkmgtpezy]/i', '', $size);
-            $size = preg_replace('/[^0-9\.]/', '', $size);
-            if ($unit) {
-                return round($size * pow(1024, stripos('bkmgtpezy', $unit[0])));
+            if (is_numeric($size))
+                return (float) $size;
+            $size = trim($size);
+            $unit = strtoupper(substr($size, -1));
+            if ($unit === 'B' && strlen($size) > 1) {
+                $unit = strtoupper(substr($size, -2, 1));
             }
-            return round($size);
+            $value = (float) $size;
+            $units = ['B' => 0, 'K' => 1, 'M' => 2, 'G' => 3];
+
+            if (!isset($units[$unit]))
+                return 100 * 1024 * 1024; // Default to 100MB
+            return $value * pow(1024, $units[$unit]);
         };
 
-        $envSize = env('MAX_FILE_SIZE', '2M');
-        return min($parse($envSize), $parse($phpUploadLimit)) / 1024; // KB
+        $configSize = config('app.max_file_size', '100M');
+        return min($parse($configSize), $parse($phpUploadLimit)) / 1024; // KB
     }
 }
